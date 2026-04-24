@@ -1,9 +1,9 @@
 const EDGE_PATTERN = /^([A-Z])->([A-Z])$/;
 
 const DEFAULT_IDENTITY = {
-  user_id: "fullname_ddmmyyyy",
-  email_id: "your.college.email@college.edu",
-  college_roll_number: "YOUR_ROLL_NUMBER"
+  user_id: "DeepanshuGupta_13102004",
+  email_id: "dg3845@srmist.edu.in",
+  college_roll_number: "RA2311026030013"
 };
 
 function normalizeEntry(entry) {
@@ -18,7 +18,7 @@ function ensureList(map, key) {
   return map.get(key);
 }
 
-function pickEarliestNodes(nodes, nodeFirstSeen) {
+function sortNodesByFirstSeen(nodes, nodeFirstSeen) {
   return [...nodes].sort((left, right) => {
     const leftIndex = nodeFirstSeen.get(left) ?? Number.MAX_SAFE_INTEGER;
     const rightIndex = nodeFirstSeen.get(right) ?? Number.MAX_SAFE_INTEGER;
@@ -26,7 +26,7 @@ function pickEarliestNodes(nodes, nodeFirstSeen) {
   });
 }
 
-function parseEntries(entries) {
+function parseEntriesForGraph(entries) {
   const invalidEntries = [];
   const duplicateEdges = [];
 
@@ -34,8 +34,8 @@ function parseEntries(entries) {
   const nodeFirstSeen = new Map();
 
   const seenEdges = new Set();
-  const seenDuplicateEdge = new Set();
-  const chosenParentByChild = new Map();
+  const loggedDuplicateEdges = new Set();
+  const firstParentByChild = new Map();
 
   entries.forEach((entry, index) => {
     const normalized = normalizeEntry(entry);
@@ -56,9 +56,9 @@ function parseEntries(entries) {
 
     const edge = `${parent}->${child}`;
     if (seenEdges.has(edge)) {
-      if (!seenDuplicateEdge.has(edge)) {
+      if (!loggedDuplicateEdges.has(edge)) {
         duplicateEdges.push(edge);
-        seenDuplicateEdge.add(edge);
+        loggedDuplicateEdges.add(edge);
       }
       return;
     }
@@ -66,11 +66,11 @@ function parseEntries(entries) {
     seenEdges.add(edge);
 
     // The first observed parent for a child wins and stays fixed.
-    if (chosenParentByChild.has(child)) {
+    if (firstParentByChild.has(child)) {
       return;
     }
 
-    chosenParentByChild.set(child, parent);
+    firstParentByChild.set(child, parent);
     acceptedEdges.push({ parent, child });
 
     if (!nodeFirstSeen.has(parent)) {
@@ -90,7 +90,7 @@ function parseEntries(entries) {
   };
 }
 
-function buildGraph(acceptedEdges) {
+function createGraphMaps(acceptedEdges) {
   const nodes = new Set();
   const adjacency = new Map();
   const undirected = new Map();
@@ -120,8 +120,8 @@ function buildGraph(acceptedEdges) {
   };
 }
 
-function findComponents(nodes, undirected, nodeFirstSeen) {
-  const orderedNodes = pickEarliestNodes(nodes, nodeFirstSeen);
+function collectConnectedComponents(nodes, undirected, nodeFirstSeen) {
+  const orderedNodes = sortNodesByFirstSeen(nodes, nodeFirstSeen);
   const visited = new Set();
   const components = [];
 
@@ -166,7 +166,7 @@ function findComponents(nodes, undirected, nodeFirstSeen) {
 function componentHasCycle(componentNodes, adjacency, nodeFirstSeen) {
   const componentSet = new Set(componentNodes);
   const state = new Map();
-  const orderedNodes = pickEarliestNodes(componentNodes, nodeFirstSeen);
+  const orderedNodes = sortNodesByFirstSeen(componentNodes, nodeFirstSeen);
 
   function visit(node) {
     state.set(node, 1);
@@ -236,9 +236,9 @@ function processHierarchyData(entries) {
     };
   }
 
-  const parsed = parseEntries(entries);
-  const graph = buildGraph(parsed.acceptedEdges);
-  const components = findComponents(graph.nodes, graph.undirected, parsed.nodeFirstSeen);
+  const parsed = parseEntriesForGraph(entries);
+  const graph = createGraphMaps(parsed.acceptedEdges);
+  const components = collectConnectedComponents(graph.nodes, graph.undirected, parsed.nodeFirstSeen);
 
   const hierarchies = [];
   let totalTrees = 0;

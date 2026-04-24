@@ -1,9 +1,9 @@
 const { buildBfhlResponse } = require("../src/bfhlService");
 
 const DEFAULT_IDENTITY = {
-  user_id: "fullname_ddmmyyyy",
-  email_id: "your.college.email@college.edu",
-  college_roll_number: "YOUR_ROLL_NUMBER"
+  user_id: "DeepanshuGupta_13102004",
+  email_id: "dg3845@srmist.edu.in",
+  college_roll_number: "RA2311026030013"
 };
 
 function readIdentityFromEnv(env = process.env) {
