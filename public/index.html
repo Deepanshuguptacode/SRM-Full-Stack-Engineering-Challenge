@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BFHL Hierarchy Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-one"></div>
+    <div class="bg-shape bg-shape-two"></div>
+
+    <main class="layout">
+      <header class="hero">
+        <p class="eyebrow">REST API Playground</p>
+        <h1>BFHL Hierarchy Analyzer</h1>
+        <p class="subtitle">
+          Submit node edges, detect trees and cycles, and inspect the full structured response.
+        </p>
+      </header>
+
+      <section class="panel">
+        <h2>Input</h2>
+        <label for="edgesInput">Node list</label>
+        <textarea
+          id="edgesInput"
+          placeholder="A->B\nA->C\nB->D"
+          spellcheck="false"
+        >A->B
+A->C
+B->D
+C->E
+E->F
+X->Y
+Y->Z
+Z->X
+G->H
+G->H
+hello
+1->2
+A-></textarea>
+        <p class="hint">
+          Enter one edge per line, comma-separated values, or a JSON array.
+        </p>
+        <div class="actions">
+          <button id="submitButton" type="button">Submit to /bfhl</button>
+          <span id="requestState" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel panel-output">
+        <h2>Response</h2>
+        <div id="errorBanner" class="error hidden"></div>
+        <div id="responseRoot" class="empty-state">Response will appear here.</div>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
